@@ -92,6 +92,31 @@ take a few seconds for `hidapi` to enumerate it.
   If global hotkeys are flaky on Wayland, falling back to `XDG_SESSION_TYPE=x11`
   is the simplest workaround until the portals stabilize.
 
+## Releases
+
+Cross-platform installers are built and published via GitHub Actions
+(`.github/workflows/release.yml`).
+
+To cut a release:
+
+```sh
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The workflow extracts the version from the tag, syncs it into
+`package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`,
+builds for Windows / macOS (universal) / Linux, and uploads a **draft**
+release tagged `v0.2.0` with all artifacts attached. Review and click
+Publish on the GitHub Releases page when ready.
+
+You can also trigger it manually from the Actions tab via the
+`workflow_dispatch` input — useful for republishing without re-tagging.
+
+Builds are currently unsigned; users will see a SmartScreen prompt
+(Windows) or Gatekeeper block (macOS) on first run. Code signing and
+auto-updates can be layered in later.
+
 ## Tests
 
 ```sh
