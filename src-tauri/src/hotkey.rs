@@ -3,6 +3,8 @@ use std::str::FromStr;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
+use crate::windows;
+
 pub fn register(app: &AppHandle, shortcut_str: &str) -> anyhow::Result<()> {
     let shortcut = Shortcut::from_str(shortcut_str)
         .map_err(|e| anyhow::anyhow!("invalid hotkey '{shortcut_str}': {e}"))?;
@@ -34,6 +36,7 @@ pub fn toggle_overlay(app: &AppHandle) {
         let _ = app.emit("visibility-changed", false);
     } else {
         let _ = window.show();
+        windows::pin_overlay_topmost(&window);
         let _ = app.emit("visibility-changed", true);
     }
 }

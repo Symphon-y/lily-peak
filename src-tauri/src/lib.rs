@@ -10,7 +10,7 @@ mod windows;
 use std::sync::Mutex;
 
 use crate::config::{AppConfig, ConfigState, StartupMode};
-use crate::input::pressed::HeldKeysState;
+use crate::input::pressed::{HeldKeysState, Modifiers};
 use crate::keymap::{Keymap, KeymapState};
 use crate::state::AppState;
 use tauri::{Emitter, Manager, State};
@@ -25,7 +25,12 @@ fn ping(name: &str) -> String {
 fn show_window(app: tauri::AppHandle, label: &str) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(label) {
         window.show().map_err(|e| e.to_string())?;
-        window.set_focus().map_err(|e| e.to_string())?;
+        if label == "overlay" {
+            // Re-assert topmost; never steal focus for the overlay.
+            windows::pin_overlay_topmost(&window);
+        } else {
+            window.set_focus().map_err(|e| e.to_string())?;
+        }
     }
     Ok(())
 }
@@ -86,6 +91,11 @@ fn set_active_layer(
 #[tauri::command]
 fn get_pressed_keys(app: tauri::AppHandle) -> Vec<String> {
     input::pressed::current_positions(&app)
+}
+
+#[tauri::command]
+fn get_modifiers(app: tauri::AppHandle) -> Modifiers {
+    input::pressed::current_modifiers(&app)
 }
 
 #[tauri::command]
@@ -156,6 +166,7 @@ pub fn run() {
             get_active_layer,
             set_active_layer,
             get_pressed_keys,
+            get_modifiers,
             get_config,
             set_config,
         ])
@@ -173,12 +184,14 @@ pub fn run() {
             if let Some(overlay) = app.get_webview_window("overlay") {
                 windows::configure_overlay(&overlay);
                 windows::position_overlay(&overlay, &position);
-                if initial_visible {
-                    overlay.show()?;
-                    let _ = app.emit("visibility-changed", true);
-                } else {
-                    overlay.show()?;
-                    let _ = app.emit("visibility-changed", true);
+                overlay.show()?;
+                windows::pin_overlay_topmost(&overlay);
+                let _ = app.emit("visibility-changed", true);
+                if !initial_visible {
+                    // Honour startup=hidden: hide after the initial show so
+                    // the renderer has had a chance to lay out at least once.
+                    let _ = overlay.hide();
+                    let _ = app.emit("visibility-changed", false);
                 }
             }
             hotkey::register(app.handle(), &hotkey_str)?;

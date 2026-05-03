@@ -5,6 +5,7 @@ interface KeyboardRendererProps {
   keyboardId: string;
   layer: Layer;
   pressedKeys?: Set<string>;
+  shiftHeld?: boolean;
   selectedPosition?: string;
   onSelect?: (position: string) => void;
 }
@@ -13,6 +14,7 @@ export function KeyboardRenderer({
   keyboardId,
   layer,
   pressedKeys,
+  shiftHeld,
   selectedPosition,
   onSelect,
 }: KeyboardRendererProps) {
@@ -22,6 +24,7 @@ export function KeyboardRenderer({
         <Lily58
           layer={layer}
           pressedKeys={pressedKeys}
+          shiftHeld={shiftHeld}
           selectedPosition={selectedPosition}
           onSelect={onSelect}
         />

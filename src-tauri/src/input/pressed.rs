@@ -3,10 +3,19 @@ use std::sync::Mutex;
 use std::thread;
 
 use rdev::{listen, EventType, Key};
+use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::keymap::{Keymap, KeymapState};
 use crate::state::AppState;
+
+#[derive(Debug, Clone, Copy, Default, Serialize, PartialEq, Eq)]
+pub struct Modifiers {
+    pub shift: bool,
+    pub ctrl: bool,
+    pub alt: bool,
+    pub gui: bool,
+}
 
 /// Map an rdev key to the literal label the OS reports for it. We do not try
 /// to infer the user's intent (e.g. resolve `Shift+Comma` to `<`); intent
@@ -180,11 +189,30 @@ pub fn current_positions(app: &AppHandle) -> Vec<String> {
     positions.into_iter().collect()
 }
 
-/// Recompute and re-emit the highlight set. Call from anywhere a layer change
-/// or held-set change might have invalidated the previous resolution.
+/// Snapshot of which OS modifier keys are currently held. Surfaced to the
+/// frontend so it can swap each key's visible label to its shifted form
+/// (etc.) — a "live keymap reminder" that reflects the actual key behavior.
+pub fn current_modifiers(app: &AppHandle) -> Modifiers {
+    let Some(held_state) = app.try_state::<HeldKeysState>() else {
+        return Modifiers::default();
+    };
+    let held = held_state.0.lock().unwrap();
+    Modifiers {
+        shift: held.iter().any(|k| matches!(k, Key::ShiftLeft | Key::ShiftRight)),
+        ctrl: held.iter().any(|k| matches!(k, Key::ControlLeft | Key::ControlRight)),
+        alt: held.iter().any(|k| matches!(k, Key::Alt | Key::AltGr)),
+        gui: held.iter().any(|k| matches!(k, Key::MetaLeft | Key::MetaRight)),
+    }
+}
+
+/// Recompute and re-emit the highlight set + modifier state. Call from
+/// anywhere a layer change or held-set change might have invalidated the
+/// previous resolution.
 pub fn re_emit(app: &AppHandle) {
     let payload = current_positions(app);
     let _ = app.emit("keys-changed", payload);
+    let modifiers = current_modifiers(app);
+    let _ = app.emit("modifiers-changed", modifiers);
 }
 
 pub fn spawn_listener(app: AppHandle) {

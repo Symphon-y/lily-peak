@@ -15,7 +15,7 @@
         "label": "overlay",
         "url": "index.html?window=overlay",
         "title": "Lilly Peak Overlay",
-        "width": 780,
+        "width": 820,
         "height": 340,
         "decorations": false,
         "transparent": true,

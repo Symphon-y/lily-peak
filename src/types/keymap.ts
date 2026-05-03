@@ -1,8 +1,12 @@
-export type KeyType = "alpha" | "mod" | "fn" | "thumb" | "sym" | "num";
+export type KeyType = "alpha" | "mod" | "fn" | "thumb" | "sym" | "num" | "rotary";
 
 export interface KeyDef {
   label: string;
   sub?: string;
+  /** Label shown when Shift is held. Falls back to `label` if absent. */
+  shifted?: string;
+  /** Sub-label shown when Shift is held. Falls back to `sub` if absent. */
+  shiftedSub?: string;
   type?: KeyType;
   tip?: string;
 }

@@ -50,7 +50,7 @@
   /* Sizing tokens consumed by inline styles in keyboard rendering */
   --key-u: 38px;
   --key-gap: 4px;
-  --overlay-w: 780px;
+  --overlay-w: 820px;
 }
 
 *,

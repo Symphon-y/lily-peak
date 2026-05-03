@@ -21,3 +21,12 @@ export function gridKey(side: Side, row: number, col: number): string {
 export function thumbKey(side: Side, idx: number): string {
   return `${side}T,${idx}`;
 }
+
+/** Position key for the inner extra key on row 3. The Lily58 has one
+ *  additional key per half on the bottom row (right of B on the left half,
+ *  left of N on the right half). On the user's board the right-side inner
+ *  position is a rotary encoder; both are still represented as positions
+ *  in the keymap. */
+export function innerKey(side: Side): string {
+  return `${side}I`;
+}

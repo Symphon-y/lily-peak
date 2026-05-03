@@ -2,6 +2,21 @@ use tauri::{Monitor, PhysicalPosition, WebviewWindow};
 
 use crate::config::{MonitorChoice, PositionAnchor, PositionConfig};
 
+/// Re-assert always-on-top + (on macOS) all-spaces visibility for the overlay.
+///
+/// Windows can silently demote the topmost flag in several scenarios — a
+/// focus-stealing app, `Win+D`, screen lock/unlock, UAC prompts — so we call
+/// this after every `.show()` to keep the overlay reliably above everything.
+/// `set_always_on_top(true)` is cheap and idempotent, so re-asserting on
+/// every show is fine.
+pub fn pin_overlay_topmost(window: &WebviewWindow) {
+    let _ = window.set_always_on_top(true);
+    #[cfg(target_os = "macos")]
+    {
+        let _ = window.set_visible_on_all_workspaces(true);
+    }
+}
+
 /// Apply per-OS overlay window tweaks that aren't expressible in tauri.conf.json.
 ///
 /// On macOS, plain `always_on_top: true` keeps the window above siblings on

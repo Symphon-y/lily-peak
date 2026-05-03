@@ -9,6 +9,7 @@ import { useConfig } from "../hooks/useConfig";
 import { useDeviceConnected } from "../hooks/useDeviceConnected";
 import { useKeymap } from "../hooks/useKeymap";
 import { useLayerState } from "../hooks/useLayerState";
+import { useModifiers } from "../hooks/useModifiers";
 import { usePressedKeys } from "../hooks/usePressedKeys";
 import { useVisibility } from "../hooks/useVisibility";
 
@@ -16,6 +17,7 @@ export default function OverlayApp() {
   const [keymap] = useKeymap();
   const [layerIdx, setActiveLayer] = useLayerState();
   const pressed = usePressedKeys();
+  const modifiers = useModifiers();
   const visible = useVisibility();
   const connected = useDeviceConnected();
   const [config] = useConfig();
@@ -67,7 +69,12 @@ export default function OverlayApp() {
             </header>
 
             <div className="px-4 py-3.5">
-              <KeyboardRenderer keyboardId={keymap.id} layer={layer} pressedKeys={pressed} />
+              <KeyboardRenderer
+                keyboardId={keymap.id}
+                layer={layer}
+                pressedKeys={pressed}
+                shiftHeld={modifiers.shift}
+              />
             </div>
 
             <StatusFooter layer={layer} connected={connected} hotkey={config?.hotkey} />
