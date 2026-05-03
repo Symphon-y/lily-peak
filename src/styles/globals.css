@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+@theme {
+  --color-bg-base: #0e1117;
+  --color-bg-surface: #141921;
+  --color-bg-elevated: #1a2130;
+  --color-bg-key: #1e2736;
+  --color-bg-key-top: #232f42;
+
+  --color-border-subtle: rgba(255, 255, 255, 0.06);
+  --color-border-mid: rgba(255, 255, 255, 0.12);
+  --color-border-key: rgba(255, 255, 255, 0.08);
+
+  --color-accent: #3dd9c2;
+  --color-accent-dim: rgba(61, 217, 194, 0.18);
+  --color-accent-glow: rgba(61, 217, 194, 0.35);
+
+  --color-pressed: #ff6b6b;
+  --color-pressed-dim: rgba(255, 107, 107, 0.22);
+
+  --color-fn: #a78bff;
+
+  --color-text-primary: #e8edf5;
+  --color-text-secondary: #8a97aa;
+  --color-text-dim: #4a5568;
+  --color-text-key: #c8d4e0;
+
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-key: 5px;
+  --radius-panel: 12px;
+  --radius-modal: 14px;
+
+  --animate-pulse-soft: pulse-soft 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+:root {
+  /* Sizing tokens consumed by inline styles in keyboard rendering */
+  --key-u: 38px;
+  --key-gap: 4px;
+  --overlay-w: 780px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+/* Config window has a solid background; overlay window stays transparent. */
+body[data-window="config"] {
+  background: var(--color-bg-surface);
+}
