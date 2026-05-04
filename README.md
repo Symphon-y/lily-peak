@@ -106,9 +106,14 @@ git push origin v0.2.0
 
 The workflow extracts the version from the tag, syncs it into
 `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`,
-builds for Windows / macOS (universal) / Linux, and uploads a **draft**
+builds for Windows and macOS (universal), and uploads a **draft**
 release tagged `v0.2.0` with all artifacts attached. Review and click
 Publish on the GitHub Releases page when ready.
+
+Linux builds are not currently produced — the source still compiles
+fine on Linux locally, but the CI matrix entry is omitted to skip
+build-dep maintenance. Add `ubuntu-22.04` back to the matrix in
+`.github/workflows/release.yml` when there's a real user.
 
 You can also trigger it manually from the Actions tab via the
 `workflow_dispatch` input — useful for republishing without re-tagging.

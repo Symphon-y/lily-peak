@@ -15,14 +15,16 @@ permissions:
 
 jobs:
   build:
+    # fail-fast: false ensures one platform's failure doesn't cancel the others —
+    # the surviving builds still upload to the same draft release.
+    # Linux is intentionally excluded; re-add `{ platform: ubuntu-22.04, args: '' }`
+    # when there's a real user / time to maintain the build deps.
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: macos-latest
             args: '--target universal-apple-darwin'
-          - platform: ubuntu-22.04
-            args: ''
           - platform: windows-latest
             args: ''
 
@@ -87,17 +89,6 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Install Linux build dependencies
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libappindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            libxdo-dev
-
       - name: Install npm dependencies
         run: npm ci
 
@@ -114,8 +105,6 @@ jobs:
             **Windows** — download the `.msi`. On first launch SmartScreen will warn (the build is currently unsigned); click _More info → Run anyway_.
 
             **macOS** — download the `.dmg`. The build is unsigned and unnotarized, so Gatekeeper will block the app on first launch; right-click the `.app` and choose _Open_ to bypass.
-
-            **Linux** — download the `.AppImage` (works on any distro) or the `.deb` (Debian/Ubuntu).
 
             See the [README](https://github.com/Symphon-y/lily-peak#readme) for QMK firmware setup needed for live layer detection.
           releaseDraft: true
